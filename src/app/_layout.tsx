@@ -6,6 +6,8 @@ import { StatusBar } from "expo-status-bar";
 import { AppProvider, useApp } from "../context/AppContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { Icon, type IconName } from "../components/UI";
+import { LoginScreen } from "../components/LoginScreen";
+import { SignOutContext } from "../context/SignOutContext";
 const tabs: {
   label: string;
   href: "/" | "/wildfire/map" | "/prepare/checklist" | "/prepare/shelters";
@@ -17,10 +19,16 @@ const tabs: {
   { label: "Shelters", href: "/prepare/shelters", icon: "business-outline" },
 ];
 function Shell() {
+  const [signedIn, setSignedIn] = React.useState(false);
   const path = usePathname();
+  const signOut = () => {
+    router.replace("/");
+    setSignedIn(false);
+  };
   const { storageError } = useApp();
   const { theme, storageError: themeStorageError } = useTheme();
   return (
+    <SignOutContext.Provider value={signOut}>
     <View
       style={{
         flex: 1,
@@ -37,7 +45,7 @@ function Shell() {
         }}
       >
         <StatusBar style={theme.statusBar} />
-        {storageError && (
+        {signedIn && storageError && (
           <Text
             accessibilityRole="alert"
             style={{
@@ -50,7 +58,7 @@ function Shell() {
             {storageError}
           </Text>
         )}
-        {themeStorageError && (
+        {signedIn && themeStorageError && (
           <Text
             accessibilityRole="alert"
             style={{
@@ -63,69 +71,76 @@ function Shell() {
             {themeStorageError}
           </Text>
         )}
-        <View style={{ flex: 1 }}>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: theme.background },
-            }}
-          />
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            backgroundColor: theme.tabBarBackground,
-            borderTopColor: theme.tabBarBorder,
-            borderTopWidth: 1,
-            paddingTop: 8,
-            paddingBottom: 8,
-          }}
-        >
-          {tabs.map((tab) => {
-            const active =
-              tab.href === "/"
-                ? path === "/"
-                : tab.href === "/prepare/checklist"
-                  ? path.startsWith("/prepare") &&
-                    !path.includes("shelter") &&
-                    !path.includes("directions")
-                  : path.startsWith(tab.href);
-            return (
-              <Pressable
-                key={tab.href}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: active }}
-                aria-selected={active}
-                onPress={() => router.navigate(tab.href)}
-                style={{
-                  flex: 1,
-                  alignItems: "center",
-                  gap: 5,
-                  paddingVertical: 8,
-                  minHeight: 54,
+        {!signedIn ? (
+          <LoginScreen onSignIn={() => setSignedIn(true)} />
+        ) : (
+          <>
+            <View style={{ flex: 1 }}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: theme.background },
                 }}
-              >
-                <Icon
-                  name={tab.icon}
-                  color={active ? theme.primary : theme.iconMuted}
-                  size={22}
-                />
-                <Text
-                  style={{
-                    fontSize: 9,
-                    fontWeight: active ? "700" : "500",
-                    color: active ? theme.primary : theme.textMuted,
-                  }}
-                >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+              />
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                backgroundColor: theme.tabBarBackground,
+                borderTopColor: theme.tabBarBorder,
+                borderTopWidth: 1,
+                paddingTop: 8,
+                paddingBottom: 8,
+              }}
+            >
+              {tabs.map((tab) => {
+                const active =
+                  tab.href === "/"
+                    ? path === "/"
+                    : tab.href === "/prepare/checklist"
+                      ? path.startsWith("/prepare") &&
+                        !path.includes("shelter") &&
+                        !path.includes("directions")
+                      : path.startsWith(tab.href);
+                return (
+                  <Pressable
+                    key={tab.href}
+                    accessibilityRole="tab"
+                    accessibilityLabel={tab.label}
+                    accessibilityState={{ selected: active }}
+                    aria-selected={active}
+                    onPress={() => router.navigate(tab.href)}
+                    style={{
+                      flex: 1,
+                      alignItems: "center",
+                      gap: 5,
+                      paddingVertical: 8,
+                      minHeight: 54,
+                    }}
+                  >
+                    <Icon
+                      name={tab.icon}
+                      color={active ? theme.primary : theme.iconMuted}
+                      size={22}
+                    />
+                    <Text
+                      style={{
+                        fontSize: 9,
+                        fontWeight: active ? "700" : "500",
+                        color: active ? theme.primary : theme.textMuted,
+                      }}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        )}
       </SafeAreaView>
     </View>
+    </SignOutContext.Provider>
   );
 }
 export default function Layout() {
