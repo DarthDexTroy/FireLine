@@ -5,9 +5,11 @@ import { useApp } from "../../context/AppContext";
 import { useTheme } from "../../context/ThemeContext";
 import { Button, Card, Detail, Screen } from "../../components/UI";
 import { ThemeToggle } from "../../components/ThemeToggle";
+import { useSignOut } from "../../context/SignOutContext";
 
 export default function Settings() {
   const { state } = useApp();
+  const signOut = useSignOut();
   const { styles: s } = useTheme();
 
   return (
@@ -45,6 +47,13 @@ export default function Settings() {
       <Button
         title="About Fireline"
         href="/settings/about"
+        secondary
+      />
+
+      <Button
+        title="Sign Out"
+        onPress={signOut}
+        icon="log-out-outline"
         secondary
       />
     </Screen>
