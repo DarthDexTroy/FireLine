@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { Linking, Modal, Pressable, Text, View } from "react-native";
 import { Button, Card, Icon, Screen, type IconName } from "../components/UI";
 import { useTheme } from "../context/ThemeContext";
 
@@ -60,6 +60,7 @@ const contacts: Contact[] = [
 export default function EmergencyContacts() {
   const { styles: s, theme } = useTheme();
   const [message, setMessage] = useState("");
+  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 
   async function callContact(contact: Contact) {
     const url = `tel:${contact.dial}`;
@@ -86,7 +87,7 @@ export default function EmergencyContacts() {
         <Button
           title="Call 911"
           icon="call"
-          onPress={() => callContact(contacts[0])}
+          onPress={() => setSelectedContact(contacts[0])}
         />
       </Card>
 
@@ -135,7 +136,7 @@ export default function EmergencyContacts() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Call ${contact.name}, ${contact.number}`}
-              onPress={() => callContact(contact)}
+              onPress={() => setSelectedContact(contact)}
               style={({ pressed }) => ({
                 minHeight: 44,
                 paddingHorizontal: 18,
@@ -163,7 +164,81 @@ export default function EmergencyContacts() {
         </Card>
       ))}
 
-  
+      <Modal
+        visible={selectedContact !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedContact(null)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+        >
+          <View
+            style={{
+              width: "100%",
+              maxWidth: 360,
+              backgroundColor: theme.surface,
+              borderRadius: 16,
+              padding: 20,
+              gap: 12,
+            }}
+          >
+            <Text style={s.subheading}>Call {selectedContact?.name}?</Text>
+            <Text style={s.small}>{selectedContact?.number}</Text>
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setSelectedContact(null)}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  minHeight: 44,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pressed ? 0.75 : 1,
+                })}
+              >
+                <Text style={{ color: theme.text, fontWeight: "700" }}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  if (selectedContact) {
+                    const contact = selectedContact;
+                    setSelectedContact(null);
+                    callContact(contact);
+                  }
+                }}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  minHeight: 44,
+                  borderRadius: 12,
+                  backgroundColor: theme.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: pressed ? 0.75 : 1,
+                })}
+              >
+                <Text
+                  style={{ color: theme.textOnPrimary, fontWeight: "700" }}
+                >
+                  Continue to Dialer
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
