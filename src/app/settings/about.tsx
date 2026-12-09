@@ -5,12 +5,12 @@ import { Card, Icon, Screen } from "../../components/UI";
 import { useTheme } from "../../context/ThemeContext";
 
 export default function About() {
-  const { styles: s } = useTheme();
+  const { styles: s, theme } = useTheme();
 
   return (
     <Screen title="About Fireline">
       <Card>
-        <Icon name="flame" size={50} />
+        <Icon name="flame" size={50} color={theme.flame} />
 
         <Text style={s.title}>Fireline</Text>
 

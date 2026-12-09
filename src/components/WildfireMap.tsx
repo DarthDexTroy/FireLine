@@ -5,6 +5,7 @@ import Svg, { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
 import { shelters, type Shelter } from "../data/demo";
 import { Icon, IconButton, Button, Badge } from "./UI";
 import { useTheme } from "../context/ThemeContext";
+import { evacuationLevelColors } from "../styles/themeTokens";
 
 export type Marker = "fire" | "home" | "road" | string;
 
@@ -203,27 +204,27 @@ export function WildfireMap({
 
               <Path
                 d="M300 50L560 70L580 350L390 390L305 270Z"
-                fill="#F4C95D"
+                fill={evacuationLevelColors.advisory.fill}
                 fillOpacity="0.22"
-                stroke="#CAB04B"
+                stroke={evacuationLevelColors.advisory.stroke}
                 strokeDasharray="5 5"
                 strokeWidth="2"
               />
 
               <Path
                 d="M365 100L530 110L550 305L395 335L350 220Z"
-                fill="#F29F38"
+                fill={evacuationLevelColors.warning.fill}
                 fillOpacity="0.23"
-                stroke="#D99139"
+                stroke={evacuationLevelColors.warning.stroke}
                 strokeWidth="2"
                 strokeDasharray="6 4"
               />
 
               <Path
                 d="M410 145L490 150L515 245L440 280L395 230Z"
-                fill="#D64545"
+                fill={evacuationLevelColors.order.fill}
                 fillOpacity="0.28"
-                stroke="#D64545"
+                stroke={evacuationLevelColors.order.stroke}
                 strokeWidth="2"
               />
 
@@ -496,9 +497,9 @@ export function WildfireMap({
           }}
         >
           {[
-            ["#D64545", "Order"],
-            ["#F29F38", "Warning"],
-            ["#F4C95D", "Advisory"],
+            [evacuationLevelColors.order.fill, "Order"],
+            [evacuationLevelColors.warning.fill, "Warning"],
+            [evacuationLevelColors.advisory.fill, "Advisory"],
           ].map(([color, text]) => (
             <View
               key={text}

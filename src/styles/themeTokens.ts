@@ -9,6 +9,17 @@ const brand = {
   safe: "#38A169",
 } as const;
 
+/**
+ * Evacuation level colors shared across the app (map zones, legend, cards).
+ * Red = Evacuation Order, Orange = Evacuation Warning / Prepare,
+ * Yellow = Advisory.
+ */
+export const evacuationLevelColors = {
+  order: { fill: "#D64545", stroke: "#D64545" },
+  warning: { fill: brand.orange, stroke: "#D99139" },
+  advisory: { fill: brand.yellow, stroke: "#CAB04B" },
+} as const;
+
 export const lightTheme = {
   mode: "light" as const,
   primary: brand.primary,
@@ -51,6 +62,13 @@ export const lightTheme = {
   routeNoticeBorder: "#F1D7B3",
   routeNoticeText: "#89551B",
   selectedBorder: "#8EB59E",
+  evacWarningBackground: "#FFF4E2",
+  evacWarningBorder: "#E8952E",
+  evacWarningIcon: "#C76A0A",
+  evacWarningText: "#8A4D0F",
+  flame: "#D9480F",
+  flameTileBackground: "#C8461F",
+  textOnFlameTile: "#FFFFFF",
 } as const;
 
 export const darkTheme = {
@@ -95,6 +113,13 @@ export const darkTheme = {
   routeNoticeBorder: "#7D603A",
   routeNoticeText: "#FFD9AE",
   selectedBorder: "#6AA28A",
+  evacWarningBackground: "#3B2914",
+  evacWarningBorder: "#C98235",
+  evacWarningIcon: "#F7A94B",
+  evacWarningText: "#FFD8A6",
+  flame: "#FF8A4C",
+  flameTileBackground: "#B5452A",
+  textOnFlameTile: "#FFFFFF",
 } as const;
 
 export type AppTheme = typeof lightTheme | typeof darkTheme;

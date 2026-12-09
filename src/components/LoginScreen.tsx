@@ -65,14 +65,14 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
               style={{
                 width: 66,
                 height: 66,
-                backgroundColor: theme.accent,
+                backgroundColor: theme.flameTileBackground,
                 borderRadius: 19,
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 15,
               }}
             >
-              <Icon name="flame" color={theme.textOnAccent} size={37} />
+              <Icon name="flame" color={theme.textOnFlameTile} size={37} />
             </View>
             <Text
               style={{
