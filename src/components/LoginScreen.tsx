@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -22,11 +22,24 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState("");
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+
+  // On the web, a browser or password manager can populate the visible input
+  // without firing onChangeText. Read the actual input values at submit time.
+  // On native, TextInput refs do not expose an HTML value, so use React state.
+  const readValue = (ref: React.RefObject<TextInput | null>, stateValue: string) => {
+    if (Platform.OS !== "web") return stateValue;
+    const webInput = ref.current as (TextInput & { value?: string }) | null;
+    return typeof webInput?.value === "string" ? webInput.value : stateValue;
+  };
 
   const signIn = () => {
+    const enteredEmail = readValue(emailRef, email).trim().toLowerCase();
+    const enteredPassword = readValue(passwordRef, password).trim();
     if (
-      email.trim().toLowerCase() === LOGIN_EMAIL &&
-      password === LOGIN_PASSWORD
+      enteredEmail === LOGIN_EMAIL &&
+      enteredPassword === LOGIN_PASSWORD
     ) {
       setError("");
       onSignIn();
@@ -137,6 +150,7 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
           >
             <Icon name="mail-outline" color={theme.iconMuted} size={19} />
             <TextInput
+              ref={emailRef}
               accessibilityLabel="Email address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -144,7 +158,7 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
               textContentType="username"
               autoComplete="email"
               returnKeyType="next"
-              value={email}
+              {...(Platform.OS === "web" ? { defaultValue: "" } : { value: email })}
               onChangeText={(value) => { setEmail(value); setError(""); }}
               placeholder="Enter your email"
               placeholderTextColor={theme.textMuted}
@@ -171,6 +185,7 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
           >
             <Icon name="lock-closed-outline" color={theme.iconMuted} size={19} />
             <TextInput
+              ref={passwordRef}
               accessibilityLabel="Password"
               autoCapitalize="none"
               autoCorrect={false}
@@ -179,7 +194,7 @@ export function LoginScreen({ onSignIn }: { onSignIn: () => void }) {
               autoComplete="current-password"
               returnKeyType="go"
               onSubmitEditing={signIn}
-              value={password}
+              {...(Platform.OS === "web" ? { defaultValue: "" } : { value: password })}
               onChangeText={(value) => { setPassword(value); setError(""); }}
               placeholder="Enter your password"
               placeholderTextColor={theme.textMuted}
