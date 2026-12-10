@@ -8,6 +8,8 @@ import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { Icon, type IconName } from "../components/UI";
 import { LoginScreen } from "../components/LoginScreen";
 import { SignOutContext } from "../context/SignOutContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { readSession, saveSession, type Session } from "../lib/auth";
 const tabs: {
   label: string;
   href: "/" | "/wildfire/map" | "/prepare/checklist" | "/prepare/shelters";
@@ -19,11 +21,27 @@ const tabs: {
   { label: "Shelters", href: "/prepare/shelters", icon: "business-outline" },
 ];
 function Shell() {
-  const [signedIn, setSignedIn] = React.useState(false);
+  // undefined = still checking storage; null = signed out.
+  const [session, setSession] = React.useState<Session | null | undefined>(undefined);
+  const signedIn = Boolean(session);
+  React.useEffect(() => {
+    let active = true;
+    readSession(AsyncStorage).then((saved) => {
+      if (active) setSession((current) => (current === undefined ? saved : current));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const signIn = (next: Session) => {
+    setSession(next);
+    void saveSession(AsyncStorage, next);
+  };
   const path = usePathname();
   const signOut = () => {
     router.replace("/");
-    setSignedIn(false);
+    setSession(null);
+    void saveSession(AsyncStorage, null);
   };
   const { storageError } = useApp();
   const { theme, storageError: themeStorageError } = useTheme();
@@ -71,8 +89,10 @@ function Shell() {
             {themeStorageError}
           </Text>
         )}
-        {!signedIn ? (
-          <LoginScreen onSignIn={() => setSignedIn(true)} />
+        {session === undefined ? (
+          <View style={{ flex: 1, backgroundColor: theme.background }} />
+        ) : !signedIn ? (
+          <LoginScreen onSignIn={signIn} />
         ) : (
           <>
             <View style={{ flex: 1 }}>
