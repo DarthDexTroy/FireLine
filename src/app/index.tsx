@@ -59,14 +59,14 @@ export default function Home() {
                 width: 36,
                 height: 36,
                 borderRadius: 11,
-                backgroundColor: theme.accent,
+                backgroundColor: theme.flameTileBackground,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <Icon
                 name="flame"
-                color={theme.textOnAccent}
+                color={theme.textOnFlameTile}
                 size={25}
               />
             </View>
@@ -231,7 +231,9 @@ export default function Home() {
           style={[
             s.row,
             {
-              backgroundColor: theme.surfaceMuted,
+              backgroundColor: theme.evacWarningBackground,
+              borderColor: theme.evacWarningBorder,
+              borderWidth: 1,
               borderRadius: 10,
               padding: 11,
               gap: 9,
@@ -241,7 +243,7 @@ export default function Home() {
           <Icon
             name="warning-outline"
             size={25}
-            color={theme.danger}
+            color={theme.evacWarningIcon}
           />
 
           <View style={{ flex: 1, gap: 2 }}>
@@ -258,7 +260,7 @@ export default function Home() {
             <Text
               style={{
                 fontSize: 12,
-                color: theme.textSecondary,
+                color: theme.evacWarningText,
                 fontWeight: "600",
               }}
             >

@@ -120,7 +120,11 @@ export default function EmergencyContacts() {
                 justifyContent: "center",
               }}
             >
-              <Icon name={contact.icon} color={theme.accent} size={24} />
+              <Icon
+                name={contact.icon}
+                color={contact.icon === "flame" ? theme.flame : theme.accent}
+                size={24}
+              />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={s.subheading}>{contact.name}</Text>

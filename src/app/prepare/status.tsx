@@ -14,7 +14,9 @@ export default function AreaStatus() {
     >
       <View
         style={{
-          backgroundColor: theme.surfaceMuted,
+          backgroundColor: theme.evacWarningBackground,
+          borderColor: theme.evacWarningBorder,
+          borderWidth: 1,
           padding: 17,
           borderRadius: 16,
           gap: 6,
@@ -24,7 +26,7 @@ export default function AreaStatus() {
           <Icon
             name="warning-outline"
             size={28}
-            color={theme.accent}
+            color={theme.evacWarningIcon}
           />
           <View style={{ flex: 1 }}>
             <Text
@@ -38,7 +40,7 @@ export default function AreaStatus() {
             </Text>
             <Text
               style={{
-                color: theme.text,
+                color: theme.evacWarningText,
                 fontWeight: "700",
               }}
             >
@@ -49,7 +51,7 @@ export default function AreaStatus() {
 
         <Text
           style={{
-            color: theme.textSecondary,
+            color: theme.evacWarningText,
             marginTop: 5,
           }}
         >
@@ -100,7 +102,11 @@ export default function AreaStatus() {
             <Icon
               name={item.icon}
               size={23}
-              color={theme.accent}
+              color={
+                item.icon === "flame"
+                  ? theme.flame
+                  : theme.accent
+              }
             />
             <Text
               style={{
