@@ -6,6 +6,7 @@ import { shelters } from "../../data/demo";
 import { useApp } from "../../context/AppContext";
 import { useTheme } from "../../context/ThemeContext";
 import {
+  AvailabilityStatus,
   Button,
   Card,
   Detail,
@@ -57,16 +58,11 @@ export default function ShelterDetails() {
 
             <Text style={s.body}>{shelter.address}</Text>
 
-            <Text
-              style={{
-                color: shelter.available
-                  ? theme.accent
-                  : theme.danger,
-                fontWeight: "700",
-              }}
-            >
-              {shelter.availability}
-            </Text>
+            <AvailabilityStatus
+              availability={shelter.availability}
+              updatedMinutesAgo={shelter.updatedMinutesAgo}
+              large
+            />
 
             <View style={s.divider} />
 
@@ -132,7 +128,7 @@ export default function ShelterDetails() {
           <Button
             title={
               state.shelterId === shelter.id
-                ? "Review My Plan"
+                ? "View My Evacuation Plan"
                 : "Choose This Shelter"
             }
             disabled={!shelter.available}

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { shelters } from "../../data/demo";
-import { Card, Icon, Screen } from "../../components/UI";
+import { AvailabilityStatus, Card, Icon, Screen } from "../../components/UI";
 import { useTheme } from "../../context/ThemeContext";
 
 type Distance = "near" | "mid" | "far" | null;
@@ -395,18 +395,19 @@ export default function Shelters() {
               />
             </View>
 
+            <AvailabilityStatus
+              availability={sh.availability}
+              updatedMinutesAgo={sh.updatedMinutesAgo}
+            />
+
             <Text
               style={{
-                color: sh.available
-                  ? theme.text
-                  : theme.danger,
+                color: theme.text,
                 fontSize: 12,
-                fontWeight: "800",
+                fontWeight: "700",
               }}
             >
-              {sh.availability} ·{" "}
-              {sh.distanceMiles} mi ·{" "}
-              {sh.minutes} min
+              {sh.distanceMiles} mi · {sh.minutes} min
             </Text>
 
             <View
@@ -428,11 +429,6 @@ export default function Shelters() {
                 </Text>
               )}
 
-              {!sh.available && (
-                <Text style={s.small}>
-                  Not accepting arrivals
-                </Text>
-              )}
             </View>
           </View>
         </Pressable>

@@ -120,6 +120,15 @@ export default function Checklist() {
         title="Next Step: Find Shelters"
         href="/prepare/shelters"
       />
+
+      {state.shelterId || state.plan ? (
+        <Button
+          title="View My Evacuation Plan"
+          href="/prepare/plan"
+          secondary
+          icon="document-text-outline"
+        />
+      ) : null}
     </Screen>
   );
 }

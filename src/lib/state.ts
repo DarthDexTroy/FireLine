@@ -47,6 +47,7 @@ export type Action =
   | { type: "preference"; key: Preference; value: boolean }
   | { type: "read"; ids: string[] }
   | { type: "clear"; ids: string[] }
+  | { type: "restore"; ids: string[] }
   | { type: "save"; time: string }
   | { type: "unsave" }
   | { type: "reset" }
@@ -85,6 +86,11 @@ export function reducer(state: DemoState, action: Action): DemoState {
       return {
         ...state,
         cleared: [...new Set([...state.cleared, ...action.ids])],
+      };
+    case "restore":
+      return {
+        ...state,
+        cleared: state.cleared.filter((id) => !action.ids.includes(id)),
       };
     case "save": {
       const shelter = shelters.find(
@@ -174,6 +180,34 @@ export function restoreState(raw: string): DemoState {
       alerts.map((a) => a.id),
     ),
     plan,
+  };
+}
+export interface PlanProgress {
+  hasShelter: boolean;
+  packed: number;
+  total: number;
+  saved: boolean;
+  /** True only when a shelter is chosen, every item is packed, and the plan is saved. */
+  ready: boolean;
+}
+export function planProgress(state: DemoState): PlanProgress {
+  const hasShelter = shelters.some(
+    (s) => s.id === state.shelterId && s.available,
+  );
+  const packed = checklist.filter((i) => state.completed.includes(i.id)).length;
+  const total = checklist.length;
+  const saved =
+    !!state.plan &&
+    state.plan.shelterId === state.shelterId &&
+    state.plan.from === state.location &&
+    [...state.plan.completed].sort().join() ===
+      [...state.completed].sort().join();
+  return {
+    hasShelter,
+    packed,
+    total,
+    saved,
+    ready: hasShelter && packed === total && saved,
   };
 }
 export function visibleNotifications(state: DemoState) {

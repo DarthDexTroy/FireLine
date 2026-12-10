@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "../context/AppContext";
@@ -9,8 +9,55 @@ export default function Notifications() {
   const { state, dispatch } = useApp();
   const { styles: s, theme: c } = useTheme();
   const notifications = visibleNotifications(state);
+  const [lastCleared, setLastCleared] = useState<string[]>([]);
+  const clear = (ids: string[]) => {
+    dispatch({ type: "clear", ids });
+    setLastCleared(ids);
+  };
+  const undo = () => {
+    dispatch({ type: "restore", ids: lastCleared });
+    setLastCleared([]);
+  };
   return (
     <Screen title="Notifications" subtitle="Your local alerts.">
+      {lastCleared.length > 0 && (
+        <View
+          accessibilityRole="alert"
+          style={[
+            s.between,
+            {
+              backgroundColor: "#142B3B",
+              borderColor: c.border,
+              borderWidth: 1,
+              borderRadius: 14,
+              paddingVertical: 6,
+              paddingLeft: 16,
+              paddingRight: 6,
+              gap: 10,
+            },
+          ]}
+        >
+          <Text style={{ color: "white", fontSize: 14, fontWeight: "600", flex: 1 }}>
+            {lastCleared.length === 1
+              ? "Notification cleared."
+              : `${lastCleared.length} notifications cleared.`}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Undo clear"
+            onPress={undo}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              paddingHorizontal: 16,
+              borderRadius: 10,
+              justifyContent: "center",
+              backgroundColor: pressed ? "#FFFFFF33" : "#FFFFFF1F",
+            })}
+          >
+            <Text style={{ color: "white", fontWeight: "800", fontSize: 14 }}>Undo</Text>
+          </Pressable>
+        </View>
+      )}
       {notifications.length > 0 ? (
         <>
           {notifications.map((alert) => (
@@ -47,7 +94,7 @@ export default function Notifications() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear notification"
-                onPress={() => dispatch({ type: "clear", ids: [alert.id] })}
+                onPress={() => clear([alert.id])}
                 style={{ minHeight: 44, justifyContent: "center" }}
               >
                 <Text style={{ color: c.primary, fontWeight: "700", fontSize: 13 }}>Clear Notification</Text>
@@ -56,9 +103,7 @@ export default function Notifications() {
           ))}
           <Button
             title="Clear All Notifications"
-            onPress={() =>
-              dispatch({ type: "clear", ids: notifications.map((a) => a.id) })
-            }
+            onPress={() => clear(notifications.map((a) => a.id))}
             secondary
           />
         </>

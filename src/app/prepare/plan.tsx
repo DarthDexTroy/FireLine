@@ -10,7 +10,7 @@ import {
 import { shelters } from "../../data/demo";
 import { useApp } from "../../context/AppContext";
 import { useTheme } from "../../context/ThemeContext";
-import { reducer } from "../../lib/state";
+import { planProgress, reducer } from "../../lib/state";
 import {
   Badge,
   Button,
@@ -27,6 +27,26 @@ export default function Plan() {
   const shelter = shelters.find(
     (item) => item.id === state.shelterId
   );
+
+  const progress = planProgress(state);
+  const steps = [
+    {
+      label: progress.hasShelter
+        ? `Shelter chosen: ${shelter?.name}`
+        : "Choose a shelter",
+      done: progress.hasShelter,
+    },
+    {
+      label: `Checklist packed: ${progress.packed} of ${progress.total} items`,
+      done: progress.packed === progress.total,
+    },
+    {
+      label: progress.saved
+        ? "Plan saved on this device"
+        : "Save your plan",
+      done: progress.saved,
+    },
+  ];
 
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -103,20 +123,33 @@ export default function Plan() {
               width: 64,
               height: 64,
               borderRadius: 32,
-              backgroundColor: theme.surfaceMuted,
+              backgroundColor: progress.ready
+                ? theme.surfaceMuted
+                : theme.warningCardBackground,
               alignItems: "center",
               justifyContent: "center",
             }}
           >
             <Icon
-              name="shield-checkmark-outline"
+              name={
+                progress.ready
+                  ? "shield-checkmark-outline"
+                  : "time-outline"
+              }
               size={38}
-              color={theme.accent}
+              color={
+                progress.ready
+                  ? theme.accent
+                  : theme.warningCardText
+              }
             />
           </View>
 
-          <Text style={[s.heading, { fontSize: 18 }]}>
-            Plan Ready
+          <Text
+            accessibilityRole="header"
+            style={[s.heading, { fontSize: 18 }]}
+          >
+            {progress.ready ? "Plan Ready" : "Plan in Progress"}
           </Text>
 
           <Text
@@ -125,11 +158,37 @@ export default function Plan() {
               { textAlign: "center" },
             ]}
           >
-            {state.completed.length} optional checklist items
-            marked packed
+            {progress.ready
+              ? "Shelter chosen, checklist packed, and plan saved."
+              : `${steps.filter((step) => step.done).length} of ${steps.length} steps done`}
           </Text>
 
           <Badge severity="warning" />
+        </View>
+
+        <View style={{ gap: 8, marginTop: 4 }}>
+          {steps.map((step) => (
+            <View
+              key={step.label}
+              style={[s.row, { gap: 9 }]}
+              accessibilityLabel={`${step.label}: ${step.done ? "done" : "not done"}`}
+            >
+              <Icon
+                name={
+                  step.done
+                    ? "checkmark-circle"
+                    : "ellipse-outline"
+                }
+                size={20}
+                color={
+                  step.done ? theme.accent : theme.iconMuted
+                }
+              />
+              <Text style={[s.body, { flex: 1 }]}>
+                {step.label}
+              </Text>
+            </View>
+          ))}
         </View>
       </Card>
 
@@ -208,7 +267,7 @@ export default function Plan() {
       )}
 
       <Button
-        title="Edit Plan"
+        title="Edit Checklist"
         href="/prepare/checklist"
         secondary
         icon="create-outline"
@@ -216,7 +275,7 @@ export default function Plan() {
 
       {state.plan && !changed && shelter ? (
         <Button
-          title="Share with Family"
+          title="Share Plan with Family"
           icon="share-social-outline"
           onPress={sharePlan}
         />

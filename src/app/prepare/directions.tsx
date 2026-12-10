@@ -71,7 +71,7 @@ export default function Directions() {
           <Button
             title={
               state.shelterId === shelter.id
-                ? "Back to My Plan"
+                ? "View My Evacuation Plan"
                 : "Choose This Shelter"
             }
             disabled={!shelter.available}

@@ -166,6 +166,41 @@ export function Screen({
     </ScrollView>
   );
 }
+const availabilityStyles = {
+  Available: { tone: "accent", icon: "checkmark-circle", note: "Accepting arrivals" },
+  Limited: { tone: "warningCardText", icon: "alert-circle", note: "Few spaces left" },
+  Unavailable: { tone: "danger", icon: "close-circle", note: "Not accepting arrivals" },
+} as const;
+export function AvailabilityStatus({
+  availability,
+  updatedMinutesAgo,
+  large = false,
+}: {
+  availability: keyof typeof availabilityStyles;
+  updatedMinutesAgo: number;
+  large?: boolean;
+}) {
+  const { theme } = useTheme();
+  const { tone, icon, note } = availabilityStyles[availability];
+  const color = theme[tone];
+  return (
+    <View
+      style={{ gap: 2 }}
+      accessibilityLabel={`${availability}, ${note}. Updated ${updatedMinutesAgo} minutes ago.`}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <Icon name={icon} color={color} size={large ? 20 : 17} />
+        <Text style={{ color, fontWeight: "800", fontSize: large ? 16 : 13 }}>
+          {availability}
+          <Text style={{ fontWeight: "600" }}> · {note}</Text>
+        </Text>
+      </View>
+      <Text style={{ color: theme.textSecondary, fontSize: 12 }}>
+        Availability updated {updatedMinutesAgo} min ago
+      </Text>
+    </View>
+  );
+}
 export function Badge({ severity }: { severity: Severity }) {
   const { mode } = useTheme();
   const values =

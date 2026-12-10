@@ -16,7 +16,7 @@ export default function Prepare() {
         <Button title="Open Checklist" href="/prepare/checklist" icon="checkbox-outline" />
       </Card>
       <Button title="Find Nearby Shelters" href="/prepare/shelters" secondary />
-      {state.shelterId ? <Button title="View My Evacuation Plan" href="/prepare/plan" secondary /> : null}
+      {state.shelterId || state.plan ? <Button title="View My Evacuation Plan" href="/prepare/plan" secondary /> : null}
     </Screen>
   );
 }
