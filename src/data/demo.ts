@@ -193,6 +193,8 @@ export interface Shelter {
   overnight: boolean;
   available: boolean;
   availability: "Available" | "Limited" | "Unavailable";
+  /** Minutes since this shelter's availability was last updated (fictional). */
+  updatedMinutesAgo: number;
   facilities: string[];
   x: number;
   y: number;
@@ -208,6 +210,7 @@ export const shelters: Shelter[] = [
     overnight: true,
     available: true,
     availability: "Available",
+    updatedMinutesAgo: 10,
     facilities: [
       "Restrooms",
       "Drinking water",
@@ -227,6 +230,7 @@ export const shelters: Shelter[] = [
     overnight: false,
     available: true,
     availability: "Available",
+    updatedMinutesAgo: 15,
     facilities: ["Restrooms", "Drinking water", "Accessible entrance"],
     x: 300,
     y: 430,
@@ -241,6 +245,7 @@ export const shelters: Shelter[] = [
     overnight: true,
     available: true,
     availability: "Limited",
+    updatedMinutesAgo: 8,
     facilities: ["Restrooms", "Drinking water", "Pet area"],
     x: 175,
     y: 120,
@@ -255,6 +260,7 @@ export const shelters: Shelter[] = [
     overnight: false,
     available: false,
     availability: "Unavailable",
+    updatedMinutesAgo: 30,
     facilities: ["Restrooms", "Accessible entrance"],
     x: 75,
     y: 210,

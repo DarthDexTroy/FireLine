@@ -325,7 +325,7 @@ export default function Home() {
         <Pressable
           onPress={shareStatus}
           accessibilityRole="button"
-          accessibilityLabel="Share current status"
+          accessibilityLabel="Share your area status"
           style={({ pressed }) => ({
             flex: 1,
             minHeight: 94,
@@ -354,7 +354,7 @@ export default function Home() {
               fontSize: 13,
             }}
           >
-            Share Status
+            Share Area Status
           </Text>
         </Pressable>
       </View>
