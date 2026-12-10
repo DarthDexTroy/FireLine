@@ -1,12 +1,24 @@
 
 import React, { useMemo, useState } from "react";
-import { PanResponder, Pressable, Text, View } from "react-native";
+import { PanResponder, Platform, Pressable, Text, View } from "react-native";
 import Svg, { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
 import { shelters, type Shelter } from "../data/demo";
+import {
+  evacuationZones,
+  firePoint,
+  homePoint,
+  roadClosurePoint,
+  zonePath,
+} from "../data/mapZones";
 import { Icon, IconButton, Button, Badge } from "./UI";
 import { useTheme } from "../context/ThemeContext";
 
 export type Marker = "fire" | "home" | "road" | string;
+
+const labelFont = Platform.select({
+  web: "system-ui, -apple-system, sans-serif",
+  default: undefined,
+});
 
 // Keep the fictional map's cartographic colors consistent in both
 // themes. The surrounding controls and detail cards use theme tokens.
@@ -76,24 +88,21 @@ export function WildfireMap({
   const markers = [
     {
       id: "home",
-      x: 270,
-      y: 315,
+      ...homePoint,
       icon: "home" as const,
       color: MAP.home,
       label: "Saved home",
     },
     {
       id: "fire",
-      x: 430,
-      y: 210,
+      ...firePoint,
       icon: "flame" as const,
       color: MAP.fire,
       label: "Oak Valley Wildfire",
     },
     {
       id: "road",
-      x: 388,
-      y: 315,
+      ...roadClosurePoint,
       icon: "warning" as const,
       color: MAP.road,
       label: "Oak Valley Road closure",
@@ -113,7 +122,7 @@ export function WildfireMap({
   const height = preview ? 285 : 380;
 
   const routePath = destination
-    ? `M270 315 L270 375 L${destination.x} 375 L${destination.x} ${destination.y}`
+    ? `M${homePoint.x} ${homePoint.y} L${homePoint.x} 375 L${destination.x} 375 L${destination.x} ${destination.y}`
     : "";
 
   return (
@@ -201,31 +210,17 @@ export function WildfireMap({
                 fill="none"
               />
 
-              <Path
-                d="M300 50L560 70L580 350L390 390L305 270Z"
-                fill="#F4C95D"
-                fillOpacity="0.22"
-                stroke="#CAB04B"
-                strokeDasharray="5 5"
-                strokeWidth="2"
-              />
-
-              <Path
-                d="M365 100L530 110L550 305L395 335L350 220Z"
-                fill="#F29F38"
-                fillOpacity="0.23"
-                stroke="#D99139"
-                strokeWidth="2"
-                strokeDasharray="6 4"
-              />
-
-              <Path
-                d="M410 145L490 150L515 245L440 280L395 230Z"
-                fill="#D64545"
-                fillOpacity="0.28"
-                stroke="#D64545"
-                strokeWidth="2"
-              />
+              {evacuationZones.map((zone) => (
+                <Path
+                  key={zone.id}
+                  d={zonePath(zone.points)}
+                  fill={zone.fill}
+                  fillOpacity={zone.fillOpacity}
+                  stroke={zone.stroke}
+                  strokeWidth="2"
+                  strokeDasharray={zone.strokeDasharray}
+                />
+              ))}
 
               <SvgText
                 x="140"
@@ -296,8 +291,8 @@ export function WildfireMap({
                   />
 
                   <Circle
-                    cx="270"
-                    cy="315"
+                    cx={homePoint.x}
+                    cy={homePoint.y}
                     r="7"
                     fill="#FFFFFF"
                     stroke={MAP.routeOutline}
@@ -305,6 +300,45 @@ export function WildfireMap({
                   />
                 </>
               )}
+
+              {evacuationZones.map((zone) => (
+                <React.Fragment key={zone.id}>
+                  <Rect
+                    x={zone.label.x - 29}
+                    y={zone.label.y - 15}
+                    width="58"
+                    height="30"
+                    rx="8"
+                    fill="#FFFFFF"
+                    fillOpacity="0.92"
+                    stroke={zone.stroke}
+                    strokeWidth="1.5"
+                  />
+                  <SvgText
+                    x={zone.label.x}
+                    y={zone.label.y - 2}
+                    textAnchor="middle"
+                    fill={zone.textColor}
+                    fontSize="10"
+                    fontWeight="800"
+                    letterSpacing="0.5"
+                    fontFamily={labelFont}
+                  >
+                    {`ZONE ${zone.id}`}
+                  </SvgText>
+                  <SvgText
+                    x={zone.label.x}
+                    y={zone.label.y + 10}
+                    textAnchor="middle"
+                    fill={zone.textColor}
+                    fontSize="9.5"
+                    fontWeight="600"
+                    fontFamily={labelFont}
+                  >
+                    {zone.shortName}
+                  </SvgText>
+                </React.Fragment>
+              ))}
             </Svg>
 
             {markers.map((m) => (
@@ -495,25 +529,25 @@ export function WildfireMap({
             gap: 12,
           }}
         >
-          {[
-            ["#D64545", "Order"],
-            ["#F29F38", "Warning"],
-            ["#F4C95D", "Advisory"],
-          ].map(([color, text]) => (
+          {[...evacuationZones].reverse().map((zone) => (
             <View
-              key={text}
+              key={zone.id}
               style={[styles.row, { gap: 5 }]}
+              accessibilityLabel={`Zone ${zone.id}: ${zone.name}`}
             >
               <View
                 style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: 2,
-                  backgroundColor: color,
+                  width: 12,
+                  height: 12,
+                  borderRadius: 3,
+                  backgroundColor: zone.fill,
+                  borderWidth: 1.5,
+                  borderColor: zone.stroke,
                 }}
               />
               <Text style={styles.small}>
-                {text} zone
+                <Text style={{ fontWeight: "800" }}>Zone {zone.id}:</Text>{" "}
+                {zone.name}
               </Text>
             </View>
           ))}
